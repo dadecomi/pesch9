@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giri Pescheria v9</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="firebase.js"></script>
+</head>
+<body>
+  <h1>📦 Gestione Assortimento Pescheria</h1>
+
+  <section>
+    <h2>Importa assortimento</h2>
+    <input type="file" id="fileInput" accept=".json">
+    <button id="importBtn">Importa products.json su Firestore</button>
+    <p id="status"></p>
+  </section>
+
+  <script>
+    import { importProductsFromFile } from './firebase.js';
+
+    const importBtn = document.getElementById('importBtn');
+    const fileInput = document.getElementById('fileInput');
+    const status = document.getElementById('status');
+
+    importBtn.addEventListener('click', async () => {
+      if (!fileInput.files.length) {
+        alert('Seleziona un file JSON prima!');
+        return;
+      }
+      const file = fileInput.files[0];
+      try {
+        const text = await file.text();
+        const products = JSON.parse(text);
+        const result = await importProductsFromFile(products);
+        status.textContent = `✅ Importazione completata: ${result} prodotti salvati.`;
+      } catch (e) {
+        console.error(e);
+        status.textContent = "❌ Errore durante l'importazione.";
+      }
+    });
+  </script>
+</body>
+</html>
